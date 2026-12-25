@@ -10,12 +10,12 @@
 // goldGot, goldSpent, cardBuy, cardSell, chaMax [actor, enemy, damage], eneMax [enemy, actor, damage];
 // state.foeKills[enemy] ($ene_defeat_num), state.foeSeen[enemy] ($ene_enc_history_flag),
 // state.foeScouted[enemy] ($ene_sco_history_flag: HP and drops shown), state.cardUses[item] ($card_run_num).
-import { view, img, audio, say, choose, textSpeed, warmImages } from './core.js?v=20261225-1136';
-import { Battle, battleOpts } from './battle.js?v=20261225-1136';
-import { fieldCards } from './items.js?v=20261225-1136';
-import { holds, fieldOpts } from './field.js?v=20261225-1136';
-import { cheat, cheatFill } from './cheat.js?v=20261225-1136';
-import { shownFoes, foeFace } from './db3ed.js?v=20261225-1136'; // the 図鑑's enemies (update_eneput_flag)
+import { view, img, audio, say, choose, textSpeed, warmImages } from './core.js?v=20261225-1344';
+import { Battle, battleOpts } from './battle.js?v=20261225-1344';
+import { fieldCards } from './items.js?v=20261225-1344';
+import { holds, fieldOpts } from './field.js?v=20261225-1344';
+import { cheat, cheatFill } from './cheat.js?v=20261225-1344';
+import { shownFoes, foeFace } from './db3ed.js?v=20261225-1344'; // the 図鑑's enemies (update_eneput_flag)
 
 const SE_OK = 'Z3 決定', SE_MOVE = 'Z3 カーソル移動', SE_ERR = 'Z3 エラー';
 const FOE_FACES = 'Graphics/Pictures/Z1_顔敵.PNG', FACES = 'Graphics/Pictures/Z1_顔味方.PNG', CARDS = 'Graphics/Pictures/カード関係.PNG';

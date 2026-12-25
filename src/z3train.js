@@ -17,12 +17,12 @@
 //   cleared = false: HP 0 (variable 41 stays 1309 → page 41: Vegeta's line, all_charecter_recovery, variable 41 − 1,
 //   and page 40 runs the training again from 100×). EXP for 100× / 200× is kept even then, as in the original.
 // Both play their BGM and leave it playing (the original's next page sets its own); they fade in 10 / out 20 frames.
-import { img, audio, rand, loadImages } from './core.js?v=20261225-0921';
-import { newCard } from './battle.js?v=20261225-0921';
-import { levelUp, EXP_RATE, makeMember, applyLevel } from './party.js?v=20261225-0921';
-import { el, overlay, button } from './fieldmenu.js?v=20261225-0921';
-import { registerZ3, member, heal } from './z3.js?v=20261225-0921';
-import { applyEra } from './era.js?v=20261225-0921';
+import { img, audio, rand, loadImages } from './core.js?v=20261225-1136';
+import { newCard } from './battle.js?v=20261225-1136';
+import { levelUp, EXP_RATE, makeMember, applyLevel } from './party.js?v=20261225-1136';
+import { el, overlay, button } from './fieldmenu.js?v=20261225-1136';
+import { registerZ3, member, heal } from './z3.js?v=20261225-1136';
+import { applyEra } from './era.js?v=20261225-1136';
 
 const P = (n) => `Graphics/Pictures/${n}.PNG`;
 const CARDS = P('カード関係'), DIGITS = P('数字英語'), ICONS = P('アイコン'), FACES = P('Z3_顔味方');

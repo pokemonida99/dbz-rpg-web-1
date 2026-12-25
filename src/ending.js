@@ -5,8 +5,8 @@
 //  - playZ1Ending(): Title_Anime z1_ed (all.rb 167746) — space, a glint, Vegeta's pod rising away from Earth, then
 //    Frieza's face, until a tap. Drawn at its 640×480 size and fitted to the screen width, like the title animation.
 // Both have the 略過 button of the other story scenes.
-import { audio, loadImages, assetUrl } from './core.js?v=20261225-0921';
-import { overlay, blt } from './opening.js?v=20261225-0921';
+import { audio, loadImages, assetUrl } from './core.js?v=20261225-1136';
+import { overlay, blt } from './opening.js?v=20261225-1136';
 
 const pic = (n) => `Graphics/Pictures/${n}.PNG`;
 const FPS = 60;

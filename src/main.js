@@ -1,103 +1,105 @@
 // Boot, game state, scene switching, story beats, HUD, menu, save/load.
-import { TEST, showTestMenu, startTestBoost, isQaJump, qaSave } from './testmode.js?v=20261225-0921'; // 測試模式 (index.html?test)
-import { view, img, loadImages, audio, say, setFaces, toast, sleep, input, assetUrl, VERSION, fetchRetry, warmImages } from './core.js?v=20261225-0921';
-import { tileSheetPaths, a1Paths } from './tiles.js?v=20261225-0921';
-import { Field, fieldImages, nextEncounterSteps, holds, EVERYDAY, TR_DOORS } from './field.js?v=20261225-0921';
-import { ANIME_IMAGES } from './anime.js?v=20261225-0921';
-import { Battle, battleImages, newHand, rollEncounter, setCardGame } from './battle.js?v=20261225-0921';
-import { baseMember, levelUp } from './party.js?v=20261225-0921';
-import { runEvent } from './events.js?v=20261225-0921';
-import { playOpening, playStory, openingImages } from './opening.js?v=20261225-0921'; // the original's title animation and opening story
-import { opPick } from './opening_pick.js?v=20261225-0921'; // which opening / title picture / title music (the newest save)
-import './opening_films.js?v=20261225-0921'; // the openings after Z1
-import { rollArea, chapterGoal, afterRaditz, resumeChapter, chapterSpot, chapterBoss } from './chapter2.js?v=20261225-0921';
-import { fieldMenuHtml, openEntry } from './partymenu.js?v=20261225-0921'; // 隊伍・卡牌・組合技・作戰
-import { setItemsWorld, bubbles } from './items.js?v=20261225-0921'; // item cards (its 卡牌 menu entry registers itself)
-import { setGrowthWorld } from './growth.js?v=20261225-0921'; // skill cards and the other growth cards
-import { cardSquare, compo } from './cardgames.js?v=20261225-0921'; // card squares (shop / lottery / memory), 合成
-import { fieldExtraHtml, openFieldEntry, setFieldGame, encounterSteps, battleTally, spotTally, storySoFar, hasRecap, options, warmPart } from './fieldmenu.js?v=20261225-0921'; // 概況・情報・設定・地圖, records, options
-import { training } from './training.js?v=20261225-0921'; // training squares
-import { chapter3Goal, startChapter3, resumeChapter3, chapter3Spot, isChapter3Map, chapter3Boss } from './chapter3.js?v=20261225-0921';
-import { chapter4Goal, startChapter4, resumeChapter4, chapter4Spot, isChapter4Map, chapter4Boss } from './chapter4.js?v=20261225-0921';
-import { playEvent, setCutsceneWorld, raditzOutcome } from './cutscene.js?v=20261225-0921'; // story scenes staged like the original
-import { chapter5Goal, startChapter5, resumeChapter5, isChapter5Map, chapter5Boss, devChapter5 } from './chapter5.js?v=20261225-0921';
-import { chapter6Goal, startChapter6, resumeChapter6, chapter6Spot, isChapter6Map, chapter6Boss, devChapter6 } from './chapter6.js?v=20261225-0921'; // King Kai, the Saiyans, the end of Z1
-import { willowGoal, startWillow, resumeWillow, willowSpot, isWillowMap, willowBoss, devWillow } from './willow.js?v=20261225-0921'; // after Z1: the Willow chapter, up to the hand-over to Z2
-import { z2aGoal, startZ2a, resumeZ2a, z2aSpot, storyScenes, z2aBackdrop, devZ2a } from './z2a.js?v=20261225-0921'; // Z2 first half: Namek, Goku's training, the Grand Elder
-import { applyEra } from './era.js?v=20261225-0921'; // the Z2 art while variable 40 is 1
-import { syncCostume } from './costume.js?v=20261225-0921'; // 換裝: the pictures follow the clothes' variables
-import { z2bGoal, startZ2Ginyu, startZ2b, resumeZ2b, z2bSpot, isZ2bMap, z2bBoss, devZ2b } from './z2b.js?v=20261225-0921'; // Z2 second half: the Ginyu Force, Frieza
-import { startZ3, resumeZ3, z3Spot, isZ3Map, z3Boss, z3Goal, z3Backdrop, z3BackdropAt, devZ3 } from './z3.js?v=20261225-0921'; // Z3 (the chapters below register themselves there)
-import './z3a.js?v=20261225-0921';
-import './z3b.js?v=20261225-0921';
-import './z3c.js?v=20261225-0921';
-import './z3d.js?v=20261225-0921';
-import './z3e.js?v=20261225-0921';
-import './z3train.js?v=20261225-0921'; // the training mini-games (its ?dev=z3pair / z3gravity)
-import './z4a.js?v=20261225-0921'; // Z4 (セル編): its chapters register in src/z3.js too
-import './z4b.js?v=20261225-0921';
-import './z4c.js?v=20261225-0921';
-import './z4d.js?v=20261225-0921';
-import './z4e.js?v=20261225-0921';
-import { afterZ4 } from './z4f.js?v=20261225-0921';
-import { trGoal, trBackdrop } from './timeroom.js?v=20261225-0921'; // 時之間 (registers its spots in src/z3.js too)
-import './tr_z1.js?v=20261225-0921'; // 時之間 phase 2: the areas (docs/timeroom-plan.md)
-import './tr_z2.js?v=20261225-0921';
-import './tr_z3.js?v=20261225-0921';
-import './tr_z4.js?v=20261225-0921';
-import './tr_bardock.js?v=20261225-0921';
+import { TEST, showTestMenu, startTestBoost, isQaJump, qaSave } from './testmode.js?v=20261225-1136'; // 測試模式 (index.html?test)
+import { view, img, loadImages, audio, say, choose, setFaces, toast, sleep, input, assetUrl, VERSION, fetchRetry, warmImages } from './core.js?v=20261225-1136';
+import { tileSheetPaths, a1Paths } from './tiles.js?v=20261225-1136';
+import { Field, fieldImages, nextEncounterSteps, holds, EVERYDAY, TR_DOORS } from './field.js?v=20261225-1136';
+import { ANIME_IMAGES } from './anime.js?v=20261225-1136';
+import { Battle, battleImages, newHand, rollEncounter, setCardGame } from './battle.js?v=20261225-1136';
+import { baseMember, levelUp } from './party.js?v=20261225-1136';
+import { runEvent } from './events.js?v=20261225-1136';
+import { playOpening, playStory, openingImages } from './opening.js?v=20261225-1136'; // the original's title animation and opening story
+import { opPick } from './opening_pick.js?v=20261225-1136'; // which opening / title picture / title music (the newest save)
+import './opening_films.js?v=20261225-1136'; // the openings after Z1
+import { rollArea, chapterGoal, afterRaditz, resumeChapter, chapterSpot, chapterBoss } from './chapter2.js?v=20261225-1136';
+import { fieldMenuHtml, openEntry } from './partymenu.js?v=20261225-1136'; // 隊伍・卡牌・組合技・作戰
+import { setItemsWorld, bubbles } from './items.js?v=20261225-1136'; // item cards (its 卡牌 menu entry registers itself)
+import { setGrowthWorld } from './growth.js?v=20261225-1136'; // skill cards and the other growth cards
+import { cardSquare, compo } from './cardgames.js?v=20261225-1136'; // card squares (shop / lottery / memory), 合成
+import { fieldExtraHtml, openFieldEntry, setFieldGame, encounterSteps, battleTally, spotTally, storySoFar, hasRecap, options, warmPart } from './fieldmenu.js?v=20261225-1136'; // 概況・情報・設定・地圖, records, options
+import { training } from './training.js?v=20261225-1136'; // training squares
+import { chapter3Goal, startChapter3, resumeChapter3, chapter3Spot, isChapter3Map, chapter3Boss } from './chapter3.js?v=20261225-1136';
+import { chapter4Goal, startChapter4, resumeChapter4, chapter4Spot, isChapter4Map, chapter4Boss } from './chapter4.js?v=20261225-1136';
+import { playEvent, setCutsceneWorld, raditzOutcome } from './cutscene.js?v=20261225-1136'; // story scenes staged like the original
+import { chapter5Goal, startChapter5, resumeChapter5, isChapter5Map, chapter5Boss, devChapter5 } from './chapter5.js?v=20261225-1136';
+import { chapter6Goal, startChapter6, resumeChapter6, chapter6Spot, isChapter6Map, chapter6Boss, devChapter6 } from './chapter6.js?v=20261225-1136'; // King Kai, the Saiyans, the end of Z1
+import { willowGoal, startWillow, resumeWillow, willowSpot, isWillowMap, willowBoss, devWillow } from './willow.js?v=20261225-1136'; // after Z1: the Willow chapter, up to the hand-over to Z2
+import { z2aGoal, startZ2a, resumeZ2a, z2aSpot, storyScenes, z2aBackdrop, devZ2a } from './z2a.js?v=20261225-1136'; // Z2 first half: Namek, Goku's training, the Grand Elder
+import { applyEra } from './era.js?v=20261225-1136'; // the Z2 art while variable 40 is 1
+import { syncCostume } from './costume.js?v=20261225-1136'; // 換裝: the pictures follow the clothes' variables
+import { z2bGoal, startZ2Ginyu, startZ2b, resumeZ2b, z2bSpot, isZ2bMap, z2bBoss, devZ2b } from './z2b.js?v=20261225-1136'; // Z2 second half: the Ginyu Force, Frieza
+import { startZ3, resumeZ3, z3Spot, isZ3Map, z3Boss, z3Goal, z3Backdrop, z3BackdropAt, devZ3 } from './z3.js?v=20261225-1136'; // Z3 (the chapters below register themselves there)
+import './z3a.js?v=20261225-1136';
+import './z3b.js?v=20261225-1136';
+import './z3c.js?v=20261225-1136';
+import './z3d.js?v=20261225-1136';
+import './z3e.js?v=20261225-1136';
+import './z3train.js?v=20261225-1136'; // the training mini-games (its ?dev=z3pair / z3gravity)
+import './z4a.js?v=20261225-1136'; // Z4 (セル編): its chapters register in src/z3.js too
+import './z4b.js?v=20261225-1136';
+import './z4c.js?v=20261225-1136';
+import './z4d.js?v=20261225-1136';
+import './z4e.js?v=20261225-1136';
+import { afterZ4 } from './z4f.js?v=20261225-1136';
+import { trGoal, trBackdrop } from './timeroom.js?v=20261225-1136'; // 時之間 (registers its spots in src/z3.js too)
+import './tr_z1.js?v=20261225-1136'; // 時之間 phase 2: the areas (docs/timeroom-plan.md)
+import './tr_z2.js?v=20261225-1136';
+import './tr_z3.js?v=20261225-1136';
+import './tr_z4.js?v=20261225-1136';
+import './tr_bardock.js?v=20261225-1136';
 // cards and training squares (docs/cards-plan.md)
-import './training_more.js?v=20261225-0921';
-import './cards_square.js?v=20261225-0921';
-import './cards_a.js?v=20261225-0921';
-import { favLoad } from './cards_b.js?v=20261225-0921';
-import './cards_story.js?v=20261225-0921';
-import './skills_a.js?v=20261225-0921';
-import './skills_b.js?v=20261225-0921';
-import './skills_c.js?v=20261225-0921';
-import './skills_d.js?v=20261225-0921'; // 大工程 skc: the skill cards' passive skills (docs/skc.md)
-import './flg.js?v=20261225-0921'; // ?dev=flg… test battles for the move flags (docs/batch2-plan.md flg)
-import './grw.js?v=20261225-0921'; // batch 2 grw: CE64, 地球育ちのサイヤ人 at S-combos, dev jumps ?dev=grw…
+import './training_more.js?v=20261225-1136';
+import './cards_square.js?v=20261225-1136';
+import './cards_a.js?v=20261225-1136';
+import { favLoad } from './cards_b.js?v=20261225-1136';
+import './cards_story.js?v=20261225-1136';
+import './skills_a.js?v=20261225-1136';
+import './skills_b.js?v=20261225-1136';
+import './skills_c.js?v=20261225-1136';
+import './skills_d.js?v=20261225-1136'; // 大工程 skc: the skill cards' passive skills (docs/skc.md)
+import './flg.js?v=20261225-1136'; // ?dev=flg… test battles for the move flags (docs/batch2-plan.md flg)
+import './grw.js?v=20261225-1136'; // batch 2 grw: CE64, 地球育ちのサイヤ人 at S-combos, dev jumps ?dev=grw…
 // 時之間 phase 3 / ZG: the stories (docs/zg-plan.md)
-import './tr_future.js?v=20261225-0921';
-import './zg_broly.js?v=20261225-0921';
-import './zg_bojack.js?v=20261225-0921';
-import './zg_a.js?v=20261225-0921';
-import './zg_b.js?v=20261225-0921';
-import './zg_c.js?v=20261225-0921';
-import './zg_recap.js?v=20261225-0921'; // ZG 的概況 (前情提要: src/fieldmenu.js)
-import './combo_dev.js?v=20261225-0921'; // ?dev=cmb…: S-combo / ひらめき tests (src/combo.js)
-import './combo_z2.js?v=20261225-0921'; // the S-combo films of Z2 and later, part cmb (docs/anim-f-cmb.md; ?dev=cmbxb…)
-import './combo_z3a.js?v=20261225-0921'; // the S-combo films of anime 28xx (docs/anim-f-plan.md cmc; ?dev=cmc…)
-import './combo_z3b.js?v=20261225-0921'; // S-combo films of the Z3 switch, anime 29xx (docs/anim-f-plan.md cmd)
-import './sys.js?v=20261225-0921'; // 第二批 sys: 神龍的願望, the shop's added cards, Z3 / Z4 的概況 (docs/sys.md)
-import './viz.js?v=20261225-0921'; // the battle's skill names, the cover scene, the Great Ape's face (docs/batch2-plan.md viz)
-import './cos.js?v=20261225-0921'; // ?dev=cos…: 換裝 and the DB3 staff roll (docs/costume.md)
-import './anime_goku_gohan.js?v=20261225-0921'; // 悟空・悟飯's move films, ?dev=anga… (docs/anim-ab-plan.md anga)
-import './anime_piccolo_vegeta.js?v=20261225-0921'; // 比克・貝吉塔's Z3 move films (docs/anim-ab-plan.md anpv; after the chapters' addMoves)
-import './anime_zfighters.js?v=20261225-0921'; // the Z fighters' Z3 move films (docs/anim-ab-plan.md anzb; ?dev=anzb…)
-import './anime_bardock.js?v=20261225-0921'; // 巴達克・超巴達克's move films (docs/anim-cd-plan.md ancb; ?dev=ancb…)
-import './anime_bardock_crew.js?v=20261225-0921'; // バーダック一味's move films (docs/anim-cd-plan.md ancc; ?dev=ancc…)
-import './anime_future.js?v=20261225-0921'; // 特蘭克斯・未來悟飯・龜仙人's Z3 move films (docs/anim-cd-plan.md andt; ?dev=andt…)
-import './anime_androids.js?v=20261225-0921'; // 人造人 18・17・16號's Z3 move films (docs/anim-cd-plan.md anda; ?dev=anda)
-import './anime_foes_z2.js?v=20261225-0921'; // the Z2 enemies' move films (docs/anim-e-plan.md aen1; ?dev=aen1)
-import './anime_foes_movie.js?v=20261225-0921'; // the movie / ZG enemies' move films (docs/anim-e-plan.md aen3; ?dev=aen3…)
-import './anime_foes_common.js?v=20261225-0921'; // the enemies' shared move films (docs/anim-e-plan.md, aen3's common file)
-import './anime_foes_z34.js?v=20261225-0921'; // the Z3 / Z4 enemies' move films (docs/anim-e-plan.md aen2; ?dev=aen2…)
-import './anime_z3base.js?v=20261225-0921'; // the first moves' Z3 films (元気弾, 魔閃光, 気功砲 …)
-import './anime_z2base.js?v=20261225-0921'; // the first moves' Z2 / Z3 films (the party's 11xx, the Z2 enemies' 14xx)
-import './anime_normal.js?v=20261225-0921'; // normal attacks from Z2 on: the original's 18 kinds by speed (docs/z3-audit-party.md #2)
-import './anime_foes_zg.js?v=20261225-0921'; // the 「強」 rematches' and the later ZG enemies' move films (docs/anim-e-plan.md aen4; ?dev=aen4…)
-import { lapLabel, setLapGame, canLap, syncLap, lapScreen, nextLapState } from './laps.js?v=20261225-0921'; // 第二輪 (docs/laps-plan.md; ?dev=lap…)
-import './laps_rules.js?v=20261225-0921';
-import './laps_arena.js?v=20261225-0921';
-import './combo_os.js?v=20261225-0921'; // the OS / FOS / ダブルエクスプロージョン / サイヤンアタック combo films (docs/anim-f-plan.md cma; ?dev=cma…)
+import './tr_future.js?v=20261225-1136';
+import './zg_broly.js?v=20261225-1136';
+import './zg_bojack.js?v=20261225-1136';
+import './zg_a.js?v=20261225-1136';
+import './zg_b.js?v=20261225-1136';
+import './zg_c.js?v=20261225-1136';
+import './zg_recap.js?v=20261225-1136'; // ZG 的概況 (前情提要: src/fieldmenu.js)
+import './combo_dev.js?v=20261225-1136'; // ?dev=cmb…: S-combo / ひらめき tests (src/combo.js)
+import './combo_z2.js?v=20261225-1136'; // the S-combo films of Z2 and later, part cmb (docs/anim-f-cmb.md; ?dev=cmbxb…)
+import './combo_z3a.js?v=20261225-1136'; // the S-combo films of anime 28xx (docs/anim-f-plan.md cmc; ?dev=cmc…)
+import './combo_z3b.js?v=20261225-1136'; // S-combo films of the Z3 switch, anime 29xx (docs/anim-f-plan.md cmd)
+import './sys.js?v=20261225-1136'; // 第二批 sys: 神龍的願望, the shop's added cards, Z3 / Z4 的概況 (docs/sys.md)
+import './viz.js?v=20261225-1136'; // the battle's skill names, the cover scene, the Great Ape's face (docs/batch2-plan.md viz)
+import './cos.js?v=20261225-1136'; // ?dev=cos…: 換裝 and the DB3 staff roll (docs/costume.md)
+import './anime_goku_gohan.js?v=20261225-1136'; // 悟空・悟飯's move films, ?dev=anga… (docs/anim-ab-plan.md anga)
+import './anime_piccolo_vegeta.js?v=20261225-1136'; // 比克・貝吉塔's Z3 move films (docs/anim-ab-plan.md anpv; after the chapters' addMoves)
+import './anime_zfighters.js?v=20261225-1136'; // the Z fighters' Z3 move films (docs/anim-ab-plan.md anzb; ?dev=anzb…)
+import './anime_bardock.js?v=20261225-1136'; // 巴達克・超巴達克's move films (docs/anim-cd-plan.md ancb; ?dev=ancb…)
+import './anime_bardock_crew.js?v=20261225-1136'; // バーダック一味's move films (docs/anim-cd-plan.md ancc; ?dev=ancc…)
+import './anime_future.js?v=20261225-1136'; // 特蘭克斯・未來悟飯・龜仙人's Z3 move films (docs/anim-cd-plan.md andt; ?dev=andt…)
+import './anime_androids.js?v=20261225-1136'; // 人造人 18・17・16號's Z3 move films (docs/anim-cd-plan.md anda; ?dev=anda)
+import './anime_foes_z2.js?v=20261225-1136'; // the Z2 enemies' move films (docs/anim-e-plan.md aen1; ?dev=aen1)
+import './anime_foes_movie.js?v=20261225-1136'; // the movie / ZG enemies' move films (docs/anim-e-plan.md aen3; ?dev=aen3…)
+import './anime_foes_common.js?v=20261225-1136'; // the enemies' shared move films (docs/anim-e-plan.md, aen3's common file)
+import './anime_foes_z34.js?v=20261225-1136'; // the Z3 / Z4 enemies' move films (docs/anim-e-plan.md aen2; ?dev=aen2…)
+import './anime_z3base.js?v=20261225-1136'; // the first moves' Z3 films (元気弾, 魔閃光, 気功砲 …)
+import './anime_z2base.js?v=20261225-1136'; // the first moves' Z2 / Z3 films (the party's 11xx, the Z2 enemies' 14xx)
+import './anime_normal.js?v=20261225-1136'; // normal attacks from Z2 on: the original's 18 kinds by speed (docs/z3-audit-party.md #2)
+import './anime_foes_zg.js?v=20261225-1136'; // the 「強」 rematches' and the later ZG enemies' move films (docs/anim-e-plan.md aen4; ?dev=aen4…)
+import { lapLabel, setLapGame, canLap, syncLap, lapScreen, nextLapState } from './laps.js?v=20261225-1136'; // 第二輪 (docs/laps-plan.md; ?dev=lap…)
+import './laps_rules.js?v=20261225-1136';
+import './laps_arena.js?v=20261225-1136';
+import './combo_os.js?v=20261225-1136'; // the OS / FOS / ダブルエクスプロージョン / サイヤンアタック combo films (docs/anim-f-plan.md cma; ?dev=cma…)
 
 // testing in a hidden browser pane (no animation frames there): ?timer drives every frame with timers instead
 if (new URLSearchParams(location.search).has('timer')) window.requestAnimationFrame = (f) => setTimeout(() => f(performance.now()), 16);
 
 const SAVE_KEY = TEST ? 'dbz-portrait-test-save' : 'dbz-portrait-save-v1'; // 測試模式 keeps its own slots (src/testmode.js)
 const AUTO_KEY = TEST ? 'dbz-portrait-test-autosave' : 'dbz-portrait-autosave-v1'; // the original's Save_Auto.rvdata: after each normal battle won
+// right before a story battle (state.flags.z3At / z2bAt): kept apart, so the player's own saves stay on the map
+const RETRY_KEY = TEST ? 'dbz-portrait-test-retry' : 'dbz-portrait-retry-v1';
 // three save slots (the first is the old single save, so it carries over); the story's own saves go to the slot in use
 const SLOTS = [SAVE_KEY, `${SAVE_KEY}-2`, `${SAVE_KEY}-3`];
 const SLOT_KEY = `${SAVE_KEY}-slot`;
@@ -240,18 +242,15 @@ const game = {
     this.field.enter();
     this.busy = lost;
     if (lost) {
-      await say([['', '悟空們被打倒了……'], ['', '回到最後的存檔。']]);
-      this.busy = false;
-      if (!load(newest())) restart();
+      await defeated();
+      return new Promise(() => {}); // (what led to this battle is over: nothing after it may run on the loaded save)
     }
     return result === 'win';
   },
 
   // Scene_Gameover from a mini-game (the gravity training): back to the last save
   async gameOver() {
-    await say([['', '悟空們被打倒了……'], ['', '回到最後的存檔。']]);
-    this.busy = false;
-    if (!load(newest())) restart();
+    await defeated();
   },
 };
 window.__game = game;
@@ -362,23 +361,47 @@ function openMenu() {
 
 function save(silent, key = curKey()) {
   game.state.savedAt = Date.now();
+  game.state.slot = slot; // (whose auto-save / retry save it is)
   try { localStorage.setItem(key, JSON.stringify(game.state)); } catch (e) { if (!silent) toast('無法存檔'); }
 }
-// the save written last: the manual one or the auto-save
+// the story's own saves (game.save): in the slot in use, but the ones a load picks a battle up from go to RETRY_KEY
+const midStory = (s) => !!(s && s.flags && (s.flags.z3At || s.flags.z2bAt));
+const storySave = (silent, key) => save(silent, key || (midStory(game.state) ? RETRY_KEY : curKey()));
+// the save written last in the slot in use, the manual one or the auto-save; one on the map rather than one that starts
+// a story battle (versions before 2026-12-25 saved those over the slot)
 function newest() {
-  const at = (k) => { try { return (JSON.parse(localStorage.getItem(k)) || {}).savedAt || 0; } catch (e) { return 0; } };
-  return localStorage.getItem(AUTO_KEY) && at(AUTO_KEY) > at(curKey()) ? AUTO_KEY : curKey();
+  const own = [curKey(), AUTO_KEY].filter((k) => { const s = saveOf(k); return s && (k !== AUTO_KEY || s.slot == null || s.slot === slot); });
+  const at = (k) => saveOf(k).savedAt || 0;
+  return own.sort((a, b) => midStory(saveOf(a)) - midStory(saveOf(b)) || at(b) - at(a))[0] || curKey();
+}
+// beaten: a story battle asks whether to fight it again or go back to the player's own save; else back to the last save
+async function defeated() {
+  const again = saveOf(RETRY_KEY), own = newest(), mine = saveOf(own);
+  const ask = midStory(game.state) && midStory(again) && again.slot === slot;
+  if (ask && mine && !midStory(mine)) {
+    await say([['', '悟空們被打倒了……'], ['', `要再打一次，還是讀自己的存檔？\n${saveInfo(own)}　${saveTime(own)}`]], true);
+    const k = await choose(['再打一次', '讀存檔']);
+    game.busy = false;
+    if (k === 0 && load(RETRY_KEY)) return;
+    try { localStorage.removeItem(RETRY_KEY); } catch (e) { /* private mode */ } // (繼續遊戲 then goes on from the own save too)
+  } else {
+    await say([['', '悟空們被打倒了……'], ['', ask ? '再打一次！' : '回到最後的存檔。']]);
+    game.busy = false;
+    if (ask && load(RETRY_KEY)) return;
+  }
+  if (!load(own)) restart();
 }
 // the newest of every slot and the auto-save (the title's 繼續遊戲)
 function latest() {
   const at = (k) => { try { return (JSON.parse(localStorage.getItem(k)) || {}).savedAt || 0; } catch (e) { return 0; } };
-  return [...SLOTS, AUTO_KEY].filter((k) => localStorage.getItem(k)).sort((a, b) => at(b) - at(a))[0] || null;
+  return [...SLOTS, AUTO_KEY, RETRY_KEY].filter((k) => localStorage.getItem(k)).sort((a, b) => at(b) - at(a))[0] || null;
 }
 function load(key = curKey()) {
   try {
     const s = JSON.parse(localStorage.getItem(key));
     if (!s) return false;
     if (SLOTS.includes(key)) useSlot(SLOTS.indexOf(key));
+    else if (SLOTS[s.slot]) useSlot(s.slot); // the auto-save goes on in the slot it came from
     game.state = s;
     s.sw = s.sw || {};
     s.var = s.var || { 42: 3 };
@@ -438,7 +461,7 @@ function z1Backdrop(game) {
 }
 
 Object.assign(game, { startZ2a, storyScenes, backdrop: () => trBackdrop(game) || z3Backdrop(game) || z2aBackdrop(game) || z1Backdrop(game), startZ3: () => startZ3(game) }); // Z2 (src/z2a.js); the Willow chapter calls game.startZ2a
-Object.assign(game, { startField, save, renderHud: () => renderHud(), showTitle: (sub, notes) => showTitle(sub, notes), nextChapter, startChapter4, startChapter5, startChapter6, startWillow, devChapter5: () => devChapter5(game), devChapter6: () => devChapter6(game), startZ2Ginyu: () => startZ2Ginyu(game), startZ2b: () => startZ2b(game) }); // for src/chapter*.js
+Object.assign(game, { startField, save: storySave, renderHud: () => renderHud(), showTitle: (sub, notes) => showTitle(sub, notes), nextChapter, startChapter4, startChapter5, startChapter6, startWillow, devChapter5: () => devChapter5(game), devChapter6: () => devChapter6(game), startZ2Ginyu: () => startZ2Ginyu(game), startZ2b: () => startZ2b(game) }); // for src/chapter*.js
 
 // ---------- title ----------
 // a save's part of the story: its line on the title (its title picture and music: src/opening_pick.js)
@@ -458,6 +481,7 @@ function saveInfo(key) {
     return `${lapLabel(s)}${savePart(s)}　${m.name || ''} Lv${m.level || 1}${s.party.length > 1 ? ` 等 ${s.party.length} 人` : ''}`;
   } catch (e) { return ''; }
 }
+const saveTime = (k) => { try { const t = (JSON.parse(localStorage.getItem(k)) || {}).savedAt; if (!t) return ''; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; } catch (e) { return ''; } };
 function saveOf(key) { try { const s = key && JSON.parse(localStorage.getItem(key)); return s && s.party ? s : null; } catch (e) { return null; } }
 const savePic = (key) => opPick(saveOf(key)).pic;
 // 篇章選擇: each part from its start (the same hand-over states the chapters' ?dev jumps build), with the original's
@@ -568,7 +592,7 @@ function showParts() {
 function pickSlot(mode, pick, back = () => {}, from = null) {
   const el = document.createElement('div');
   el.className = 'slots';
-  const when = (k) => { try { const t = (JSON.parse(localStorage.getItem(k)) || {}).savedAt; if (!t) return ''; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; } catch (e) { return ''; } };
+  const when = saveTime;
   const keys = mode === 'load' ? [...SLOTS, AUTO_KEY] : mode === 'lap' ? lapSaves() : SLOTS, laps = mode === 'load' ? lapSaves() : [];
   const row = (k) => {
     const info = saveInfo(k), name = k === AUTO_KEY ? '自動存檔' : `存檔 ${SLOTS.indexOf(k) + 1}`;
@@ -636,7 +660,7 @@ async function boot() {
   window.addEventListener('resize', () => view.resize());
   const B = window.__boot || { set() {}, ready: async () => {}, done() {} }; // the dragon-ball loading screen (index.html)
   B.set(0.3);
-  game.world = await (await fetchRetry('data/world.json?v=20261225-0921')).json();
+  game.world = await (await fetchRetry('data/world.json?v=20261225-1136')).json();
   B.set(0.45);
   setCutsceneWorld(game.world);
   setFaces(game.world.faces);

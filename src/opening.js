@@ -5,7 +5,7 @@
 //    the pod landing, Raditz meeting Piccolo, Goku at the Kame House), with the original text in full
 //    (world.opening, built by tools/opening_data.py) and the speaker's face in the dialogue box.
 // Both draw on their own layer above everything else and have a 略過 (skip) button, like the classic version.
-import { img, loadImages, audio } from './core.js?v=20261108-2252';
+import { img, loadImages, audio } from './core.js?v=20261225-0921';
 
 const pic = (n) => `Graphics/Pictures/${n}`;
 const FPS = 60;
@@ -282,7 +282,9 @@ export class Stage {
     const rows = fz + (fz + 4) * lines; // the faces under the scene
     const block = 128 + 10 + rows + 12 + dlgH;
     const top = Math.max(44 / px + 10, Math.round((h - block) / 2));
-    ui.dlg.style.top = `${(top + 128 + 10 + rows + 12) * px}px`;
+    // (still too tall, e.g. a long line on a 375×667 phone: over the faces' feet rather than off the bottom; asks: the answers under it)
+    const low = ui.el.clientHeight - ui.dlg.offsetHeight - 6 - (ui.asks || 0);
+    ui.dlg.style.top = `${Math.min((top + 128 + 10 + rows + 12) * px, low)}px`;
     return { c, scale, w, h, top, ox: Math.round(w / 2 - 320) };
   }
 

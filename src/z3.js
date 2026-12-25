@@ -9,15 +9,15 @@
 //   z3e 第五章 人造人間        map 40                 1326-1420 → Z4 (variable 41 = 2001)
 // state.flags.z3: the chapter being played ('z3a' … 'z3e', 'done'); state.flags.z3At: { ch, at } a story step to pick
 // up again after loading (saved right before a story battle, as Z2 does). Variable 40 = 2 (the Z3 art, src/era.js).
-import { input, setFaces } from './core.js?v=20261108-2252';
-import { playScenes, addNodes } from './cutscene.js?v=20261108-2252';
-import { setParty, moveTo, enterMap, card } from './chapter2.js?v=20261108-2252';
-import { makeMember, levelUp } from './party.js?v=20261108-2252';
-import { eventCard } from './items.js?v=20261108-2252';
-import { setZ2Env } from './z2scenes.js?v=20261108-2252';
-import { FORMS, isSuper } from './supersaiyan.js?v=20261108-2252';
-import { applyEra } from './era.js?v=20261108-2252';
-import { newHand } from './battle.js?v=20261108-2252';
+import { input, setFaces } from './core.js?v=20261225-0921';
+import { playScenes, addNodes } from './cutscene.js?v=20261225-0921';
+import { setParty, moveTo, enterMap, card } from './chapter2.js?v=20261225-0921';
+import { makeMember, levelUp } from './party.js?v=20261225-0921';
+import { eventCard } from './items.js?v=20261225-0921';
+import { setZ2Env } from './z2scenes.js?v=20261225-0921';
+import { FORMS, isSuper } from './supersaiyan.js?v=20261225-0921';
+import { applyEra } from './era.js?v=20261225-0921';
+import { newHand } from './battle.js?v=20261225-0921';
 
 export const Z3 = (game) => game.world.z3;
 export const ORDER = ['z3a', 'z3b', 'z3c', 'z3d', 'z3e', 'z4a', 'z4b', 'z4c', 'z4d', 'z4e', 'z4f']; // (Z4 too: docs/z4-plan.md)
@@ -68,7 +68,8 @@ export function startChapter(game, key) {
   if (!chapters[key]) return false;
   s.flags.z3 = key;
   s.flags.z3At = null;
-  chapters[key].start(game);
+  // (not awaited; src/main.js interact leaves the map shut while it runs: the story opens it itself)
+  const run = game.storyRun = Promise.resolve(chapters[key].start(game)).finally(() => { if (game.storyRun === run) game.storyRun = null; });
   return true;
 }
 export const isZ3Map = (s) => !!(cur(s) && (cur(s).maps || []).includes(s.map));

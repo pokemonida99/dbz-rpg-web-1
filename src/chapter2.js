@@ -2,9 +2,9 @@
 //   after Raditz → the other world, Garlic Jr., Karin Tower → team split (north / east / west pairs)
 //   → Snake Way (map 5, Goku alone) → King Kai → the north pair in the Sansho area (map 8) → 桑修 → end of chapter.
 // state.flags.ch2 tracks the step: 'snake' → 'north' → 'done'. Members not in the party wait in state.bench.
-import { img, audio, rand, input, sleep } from './core.js?v=20261108-2252';
-import { playScenes } from './cutscene.js?v=20261108-2252';
-import { makeMember } from './party.js?v=20261108-2252';
+import { img, audio, rand, input, sleep } from './core.js?v=20261225-0921';
+import { playScenes } from './cutscene.js?v=20261225-0921';
+import { makeMember } from './party.js?v=20261225-0921';
 
 const FACE_PARTY = 'Graphics/Pictures/Z1_顔味方.PNG'; // 64×64, one row per actor (actor id - 3)
 
@@ -150,19 +150,20 @@ function face(sheet, row, size = 48) {
   return c;
 }
 
+// (its own class names: `.slots` is the save slots' full-screen layer in src/style.css, which once covered this panel)
 // Scene_Team_Divide: pick the six in order — north, north, east, east, west, west — then confirm
 function chooseTeams(world) {
   const t = world.chapter2.team;
   const el = document.createElement('div');
   el.className = 'ch2-team';
-  el.innerHTML = `<div class="panel"><div class="head"></div><div class="slots"></div><div class="roster"></div>
+  el.innerHTML = `<div class="panel"><div class="head"></div><div class="tm-slots"></div><div class="roster"></div>
     <div class="ask" hidden>${t.ok}<button class="btn" data-a="yes">是</button><button class="btn" data-a="no">否</button></div></div>`;
   el.querySelector('.head').append(face(...t.face, 56), Object.assign(document.createElement('div'), { textContent: t.ask }));
   document.getElementById('app').appendChild(el);
   const picked = [];
   const name = (id) => world.actors[id].name;
   const render = () => {
-    el.querySelector('.slots').innerHTML = t.sides.map((side, k) =>
+    el.querySelector('.tm-slots').innerHTML = t.sides.map((side, k) =>
       `<div>${side}・・・<b>${[picked[2 * k], picked[2 * k + 1]].map((id) => (id ? name(id) : '　　')).join('，')}</b></div>`).join('');
     for (const b of el.querySelectorAll('.roster button')) b.disabled = picked.includes(+b.dataset.id);
     el.querySelector('.ask').hidden = picked.length < t.members.length;
@@ -206,8 +207,8 @@ css.textContent = `
 .ch2-team .panel { width: min(92%, 380px); }
 .ch2-team .head { display: flex; gap: 10px; align-items: center; font-size: 18px; margin-bottom: 6px; }
 .ch2-team canvas { image-rendering: pixelated; background: #000; }
-.ch2-team .slots { font-size: 18px; line-height: 1.7; margin: 4px 0 8px; }
-.ch2-team .slots b { color: #d0480c; font-weight: 400; }
+.ch2-team .tm-slots { font-size: 18px; line-height: 1.7; margin: 4px 0 8px; }
+.ch2-team .tm-slots b { color: #d0480c; font-weight: 400; }
 .ch2-team .roster { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .ch2-team .mem { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; font-size: 14px; color: var(--ink);
   border: 8px solid transparent; border-image: var(--frame) var(--frame-k) / 8px stretch; background: var(--cream) padding-box; }

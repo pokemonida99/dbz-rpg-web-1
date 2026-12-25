@@ -4,9 +4,9 @@
 // (src/opening.js), with its 略過 button. Events come from tools/build_data.py script(): the usual runEvent nodes plus
 // {v41} (the page, which z1field reads), {z1field}, {fadeout}.
 // Skipping still applies every switch, variable and card of the rest of the event, so the story flags stay right.
-import { audio, loadImages, toast } from './core.js?v=20261108-2252';
-import { eventCard } from './items.js?v=20261108-2252';
-import { overlay, Stage, say, SCENE_X, SCENE_Y, SCROLL_X, ENE, PLAY_X } from './opening.js?v=20261108-2252';
+import { audio, loadImages, toast } from './core.js?v=20261225-0921';
+import { eventCard } from './items.js?v=20261225-0921';
+import { overlay, Stage, say, SCENE_X, SCENE_Y, SCROLL_X, ENE, PLAY_X } from './opening.js?v=20261225-0921';
 
 export const cutRules = { wait: (n) => n }; // 事件等待 of a later round (switch 882, src/laps_rules.js)
 
@@ -223,6 +223,7 @@ async function z1field(stage, ctx, quiet = false) {
 
 // Plays a list of [{bgm, nodes}] (the chapter scenes, tools/build_chapter2.py scenes()) as one cutscene.
 // faces: speaker → face, on top of world.faces (src/z2b.js: the Z2 sheets)
+const leaves = (branch) => (branch || []).some((x) => x.brk); // an answer that ends the menu (離開村子)
 export async function playScenes(list, s, more = {}) {
   const ui = overlay();
   await loadImages(pics());
@@ -257,6 +258,10 @@ export async function playScenes(list, s, more = {}) {
       else if (n.shake != null) ui.el.classList.toggle('shake', n.shake && !quiet); // 画面揺らすフラグ
       else if (n.flash) { if (!quiet) await stage.doFlash(n.flash); }
       else if (n.wait) { if (!quiet) await ui.wait(cutRules.wait(n.wait)); }
+      else if (n.choice && quiet && n.branches.some(leaves)) { // skipped in a village's menu: everyone there is spoken to once, then out (only the first one's word used to count, and the story could wait for another's)
+        for (const b of n.branches) if (!leaves(b)) { const r = await run(b); if (r) return r; }
+        return 'break';
+      }
       else if (n.choice) { const k = quiet ? 0 : await choice(ui, n.choice); const r = await run(n.branches[k] || []); if (r) return r; } // skipped: the first answer
       else if (n.loop) { // 112 loop … 413 (a menu asked again until its 113 break); skipped: once round
         for (let k = 0; k < 99; k++) { const r = await run(n.loop); if (r === 'break' || ui.skipped) break; if (r) return r; }
@@ -282,6 +287,8 @@ function choice(ui, options) {
   return new Promise((res) => {
     const box = document.createElement('div');
     box.className = 'cs-choices';
+    const pick = res;
+    res = (k) => { ui.asks = 0; pick(k); };
     box.style.cssText = 'position:absolute;left:0;right:0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:0 12px;z-index:5';
     if (ui.dlg.hidden) box.style.bottom = '3%'; // a menu straight after a scene (Z3 town: no line shown) — where the window would be
     else box.style.top = `${ui.dlg.offsetTop + ui.dlg.offsetHeight + 10}px`; // under the message window
@@ -294,6 +301,12 @@ function choice(ui, options) {
       box.appendChild(b);
     });
     ui.el.appendChild(box);
+    if (!ui.dlg.hidden) { // a short phone: the window moves up so that every answer is on the screen (src/opening.js layout keeps it there)
+      ui.asks = box.offsetHeight + 14;
+      const top = Math.min(ui.dlg.offsetTop, ui.el.clientHeight - ui.dlg.offsetHeight - 6 - ui.asks);
+      ui.dlg.style.top = `${top}px`;
+      box.style.top = `${top + ui.dlg.offsetHeight + 10}px`;
+    }
     ui.onSkip.push(() => { box.remove(); res(0); });
   });
 }

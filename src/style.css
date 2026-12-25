@@ -45,6 +45,16 @@ button { font: inherit; color: inherit; -webkit-appearance: none; appearance: no
 .bar > i { display: block; height: 100%; background: var(--hp); }
 .bar.ki > i { background: var(--ki); }
 #hud .menu-btn { pointer-events: auto; width: 46px; height: 46px; font-size: 16px; color: var(--ink); border: 8px solid transparent; border-image: var(--frame) var(--frame-k) / 8px stretch; background: var(--cream) padding-box; }
+/* exactly three: narrower cards, the level under the name (at the full size they pushed the ☰ off the screen) */
+#hud .party { min-width: 0; }
+#hud .menu-btn { flex: none; }
+#hud.three .party { gap: 4px; }
+#hud.three .pcard { flex: 1 1 0; gap: 4px; padding: 0 2px 0 0; border-width: 6px; border-image-width: 6px; }
+#hud.three .pcard canvas { width: 32px !important; height: 32px !important; }
+#hud.three .pcard > div { min-width: 0; flex: 1; }
+#hud.three .pcard .nm { font-size: 13px; white-space: nowrap; overflow: hidden; }
+#hud.three .pcard .lv { display: block; font-size: 11px; }
+#hud.three .bar { width: 100%; }
 /* a party of four or more (the Z fighters on Earth): four small cards a row, the goal line under them */
 #hud.many .party { flex-wrap: wrap; gap: 4px; }
 #hud.many .pcard { flex: 0 0 calc((100% - 12px) / 4); gap: 3px; border-width: 6px; border-image-width: 6px; }

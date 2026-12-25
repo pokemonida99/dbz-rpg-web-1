@@ -1,6 +1,6 @@
 // Shared runtime: canvas scaling, assets, input, audio, dialogue, toast.
 
-export const VERSION = '20261108-2252'; // stamped by tools/bump.py on each deploy
+export const VERSION = '20261225-0921'; // stamped by tools/bump.py on each deploy
 export const ASSET_ROOT = 'assets/';
 export const assetUrl = (p) => (ASSET_ROOT + p).split('/').map(encodeURIComponent).join('/');
 
@@ -125,6 +125,16 @@ window.addEventListener('keyup', (e) => {
   if (KEY_DIR[e.code]) { input.keys.delete(e.code); [input.dx, input.dy] = keyVector(); }
 });
 const appEl = document.getElementById('app');
+// A press can close what it is on (the battle's last message, a choice box); the click of the same finger then lands
+// on whatever appeared underneath ("挑戰…" started the fight again by itself). Such a click is dropped.
+let pressed = null;
+window.addEventListener('pointerdown', (e) => { pressed = e.target; }, true);
+window.addEventListener('click', (e) => {
+  const from = pressed;
+  pressed = null;
+  if (!e.isTrusted || !e.detail || !from || !from.getClientRects) return;
+  if (!from.isConnected || !from.getClientRects().length) { e.stopPropagation(); e.preventDefault(); }
+}, true);
 appEl.addEventListener('pointerdown', (e) => {
   audio.unlock();
   if (!input.stickEnabled || input.stickTouch || e.target !== view.canvas) return;
@@ -191,6 +201,7 @@ export const audio = {
     this.wantBgm = [name, vol];
     if (!this.ctx || this.bgmName === name) return;
     this.stopBgm();
+    if (!name) return; // (a scene without music)
     this.bgmName = name;
     const b = await this.buf(`Audio/BGM/${name}.ogg`);
     if (!b || this.bgmName !== name) return;
